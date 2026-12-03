@@ -1,0 +1,32 @@
+{
+  "layout": "tree",
+  "source": "RTINGS · https://www.rtings.com/mouse/reviews/logitech/mx-master-3s （导言与办公、FPS 判定节选）",
+  "root": {
+    "label": "同一款鼠标为何办公与竞技评价不同",
+    "detail": "评测以 MX Master 3 为参照介绍改款，再按用途判断。",
+    "children": [
+      {
+        "label": "先交代改款",
+        "evidence": "Intro",
+        "detail": "保留人体工学外形，降低按键噪声，扩展 CPI 范围，更换 BOLT 接收器。"
+      },
+      {
+        "label": "办公看操控与切换",
+        "evidence": "Our Verdict / Work",
+        "detail": "双滚轮分别负责横纵滚动，可配对三台设备。",
+        "children": [
+          {
+            "label": "适用边界",
+            "detail": "机身较大，对小手和携带不便，接收器没有收纳槽。",
+            "evidence": "Our Verdict / Work"
+          }
+        ]
+      },
+      {
+        "label": "FPS 更看重量与响应",
+        "evidence": "Our Verdict / Video Games (FPS)",
+        "detail": "重量、点击延迟和低固定回报率限制竞技表现。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "layout": "mindmap",
+  "source": "Jakob Nielsen · https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/",
+  "root": {
+    "label": "为何把测试预算分给多轮小样本",
+    "detail": "作者用问题发现率递减论证迭代测试，并限定参与者组成。",
+    "children": [
+      {
+        "label": "从收益曲线提出主张",
+        "evidence": "Introduction",
+        "detail": "作者研究中单人平均发现率约 31%。后续观察与前人重复，新增发现逐渐减少。"
+      },
+      {
+        "label": "把十五人拆成三轮",
+        "evidence": "Iterative Design",
+        "detail": "以每轮五人为例，首轮约发现 85% 的问题，改版后再测，既查修复也查新问题。"
+      },
+      {
+        "label": "为什么每轮还需多人",
+        "evidence": "Why Not Test With a Single User?",
+        "detail": "多名参与者有助于分辨个体差异与重复出现的问题。"
+      },
+      {
+        "label": "用户群不同则扩大样本",
+        "evidence": "When To Test More Users",
+        "detail": "使用行为明显不同的人群需要各自覆盖，五人建议有适用条件。"
+      }
+    ]
+  }
+}

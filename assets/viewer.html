@@ -1,0 +1,338 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LogicMap</title>
+<style>*{box-sizing:border-box}
+:root{
+ --paper:#F8F8F7;--surface:#FFFFFF;--ink:#18181B;--secondary:#606067;--muted:#85858D;--connector:#C9CAD2;--line:#E4E4E7;--accent:#4A63D9;--soft:#EEF1FC;--hover:var(--soft);
+ --brand-height:46px;--page-inset:24px;--root-size:28px;--branch-size:17px;--leaf-size:14.5px;--note-size:13px;--small-size:12px;--edge:1px;--fine-edge:.85px;
+ --sibling-gap:10px;--branch-gap:22px;--root-gap:44px;--child-gap:35px;
+ --sans:"Noto Sans CJK SC","Noto Sans SC",Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px var(--sans);transition:background-color 150ms,color 150ms}
+body.dark{--paper:#141416;--surface:#1C1C20;--ink:#EDEDEF;--secondary:#B4B4BC;--muted:#92929D;--connector:#45454F;--line:#303036;--accent:#8B9DF5;--soft:#252B40;color-scheme:dark}
+header{height:var(--brand-height);padding:0 var(--page-inset);display:flex;align-items:center;gap:12px}
+.mark{flex:none;fill:currentColor;stroke:currentColor;stroke-width:.28;stroke-linejoin:round}header small{border-left:1px solid var(--line);padding-left:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--small-size);color:var(--secondary)}
+body>svg{display:block;width:100%;height:calc(100dvh - 118px);touch-action:none}
+nav{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:3px 7px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:0}
+nav button{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:7px}nav button:hover,button:focus-visible{background:var(--hover)}nav svg{width:16px;height:16px;stroke-width:1.5}
+nav i{height:17px;width:1px;background:var(--line);margin:0 3px}
+nav button:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;bottom:40px;white-space:nowrap;background:var(--ink);color:var(--paper);padding:4px 8px;border-radius:4px;font-size:12px;pointer-events:none}
+.label{width:max-content;max-width:260px;padding:5px 9px;font-size:var(--note-size);line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--secondary);cursor:pointer;border-radius:3px;transition:background-color 140ms,color 150ms}
+.label:hover{background:var(--soft)}.chosen .label{background:var(--soft)}.chosen .label:not(.l0){color:var(--accent)}
+path.route{stroke:var(--connector);stroke-width:var(--fine-edge);transition:stroke 150ms}path.major{stroke-width:var(--edge)}path.route.active{stroke:var(--accent)}
+.word{display:inline-block;max-width:100%;vertical-align:top}nav output{min-width:4ch;text-align:center;font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.l0{max-width:254px;padding:7px 5px 7px 0;text-wrap:balance;color:var(--ink);font:500 var(--root-size)/1.25 "Noto Serif CJK SC","Noto Serif SC","Songti SC",Georgia,serif;letter-spacing:-.03em}
+.abstract{display:block;margin-top:13px;max-width:245px;color:var(--secondary);font:400 var(--note-size)/1.7 var(--sans);letter-spacing:0;text-wrap:pretty}
+.l1{color:var(--ink);font-size:var(--branch-size);font-weight:500;padding:5px 6px}
+.l2{font-size:var(--leaf-size)}
+.fold:hover circle:last-of-type{stroke:var(--accent);fill:var(--accent)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+#measure{position:fixed;left:-10000px;visibility:hidden}
+aside{position:fixed;right:16px;bottom:72px;width:min(340px,calc(100vw - 32px));max-height:55vh;overflow:auto;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}aside button{float:right;color:var(--muted)}h3{margin:0 40px 14px 0}p{line-height:1.65;white-space:pre-wrap}article small{display:block;color:var(--muted)}
+aside input,aside textarea{display:block;width:100%;padding:0 3px;font:inherit;line-height:inherit;color:inherit;background:var(--paper);border:1px solid var(--connector);border-radius:3px}aside textarea{resize:vertical}.editable{display:block;cursor:text;white-space:pre-wrap}.editable:hover,.editable:focus-visible{background:var(--soft)}.editable.empty{color:var(--muted)}aside button{font-size:20px;width:28px;height:28px;line-height:1}#saveCopy{color:var(--accent)}#saveCopy{margin-left:auto;white-space:nowrap;font-size:13px}
+</style><header><svg class="mark" width="81.085" height="19.525" viewBox="1.02 -14.18 81.085 19.525" role="img" aria-label="LogicMap"><path d="M9.12 0L1.52 0L1.52-13.68L2.32-13.68L2.32-0.80L9.12-0.80L9.12 0ZM14.86 0.28L14.86 0.28Q13.34 0.28 12.29-0.41Q11.25-1.10 10.71-2.33Q10.16-3.55 10.16-5.15L10.16-5.15Q10.16-6.76 10.72-7.98Q11.27-9.20 12.32-9.87Q13.37-10.54 14.86-10.54L14.86-10.54Q16.39-10.54 17.43-9.86Q18.48-9.17 19.01-7.95Q19.55-6.74 19.55-5.15L19.55-5.15Q19.55-3.52 19.01-2.30Q18.47-1.08 17.42-0.40Q16.37 0.28 14.86 0.28ZM14.86-0.51L14.86-0.51Q16.80-0.51 17.75-1.80Q18.70-3.09 18.70-5.15L18.70-5.15Q18.70-7.25 17.74-8.50Q16.79-9.75 14.86-9.75L14.86-9.75Q13.56-9.75 12.71-9.16Q11.86-8.57 11.44-7.53Q11.02-6.50 11.02-5.15L11.02-5.15Q11.02-3.06 11.99-1.79Q12.97-0.51 14.86-0.51ZM25.55 4.84L25.55 4.84Q24.81 4.84 24.06 4.64Q23.31 4.43 22.65 3.93Q21.99 3.43 21.53 2.56L21.53 2.56L22.23 2.09Q22.74 3.14 23.67 3.59Q24.61 4.03 25.55 4.03L25.55 4.03Q26.93 4.03 27.71 3.51Q28.48 2.99 28.79 1.97Q29.11 0.95 29.11-0.57L29.11-0.57L29.11-3.19L29.18-3.19L29.18-10.26L29.92-10.26L29.92-0.57Q29.92-0.10 29.91 0.33Q29.89 0.77 29.83 1.20L29.83 1.20Q29.68 2.44 29.17 3.25Q28.66 4.06 27.77 4.45Q26.88 4.84 25.55 4.84ZM25.54 0.28L25.54 0.28Q24.08 0.28 23.09-0.43Q22.10-1.15 21.58-2.38Q21.07-3.61 21.07-5.15L21.07-5.15Q21.07-6.66 21.57-7.88Q22.08-9.11 23.04-9.83Q24.01-10.54 25.38-10.54L25.38-10.54Q26.82-10.54 27.80-9.85Q28.79-9.15 29.29-7.93Q29.79-6.71 29.79-5.15L29.79-5.15Q29.79-3.62 29.29-2.39Q28.79-1.16 27.84-0.44Q26.89 0.28 25.54 0.28ZM25.54-0.51L25.54-0.51Q26.74-0.51 27.55-1.12Q28.37-1.73 28.78-2.78Q29.18-3.83 29.18-5.15L29.18-5.15Q29.18-6.49 28.77-7.53Q28.36-8.57 27.55-9.16Q26.73-9.75 25.54-9.75L25.54-9.75Q24.31-9.75 23.51-9.14Q22.70-8.54 22.32-7.50Q21.93-6.46 21.93-5.15L21.93-5.15Q21.93-3.83 22.33-2.78Q22.74-1.73 23.55-1.12Q24.35-0.51 25.54-0.51ZM33.57-12.46L32.77-12.46L32.77-13.68L33.57-13.68L33.57-12.46ZM33.57 0L32.77 0L32.77-10.26L33.57-10.26L33.57 0ZM40.55 0.28L40.55 0.28Q39.02 0.28 37.98-0.40Q36.95-1.08 36.41-2.30Q35.88-3.52 35.85-5.13L35.85-5.13Q35.88-6.77 36.42-7.99Q36.95-9.21 37.99-9.88Q39.03-10.54 40.55-10.54L40.55-10.54Q41.97-10.54 43.09-9.87Q44.20-9.19 44.67-8.00L44.67-8.00L43.91-7.68Q43.48-8.66 42.59-9.21Q41.70-9.75 40.55-9.75L40.55-9.75Q39.25-9.75 38.41-9.16Q37.56-8.58 37.14-7.54Q36.73-6.50 36.71-5.13L36.71-5.13Q36.74-3.04 37.70-1.78Q38.66-0.51 40.55-0.51L40.55-0.51Q41.68-0.51 42.55-1.04Q43.42-1.56 43.89-2.56L43.89-2.56L44.67-2.22Q44.03-0.99 42.99-0.35Q41.94 0.28 40.55 0.28ZM47.46 0L46.66 0L46.66-13.68L47.42-13.68L53.24-0.97L58.99-13.68L59.79-13.68L59.79-0.02L58.99-0.02L58.99-11.76L53.67 0L52.78 0L47.46-11.76L47.46 0ZM65.44 0.28L65.44 0.28Q64.24 0.28 63.45-0.13Q62.66-0.55 62.27-1.23Q61.88-1.92 61.88-2.72L61.88-2.72Q61.88-3.62 62.28-4.21Q62.67-4.81 63.31-5.15Q63.94-5.49 64.68-5.64L64.68-5.64Q65.57-5.82 66.59-5.96Q67.61-6.10 68.48-6.19Q69.34-6.29 69.77-6.35L69.77-6.35L69.48-6.16Q69.53-7.97 68.82-8.86Q68.11-9.75 66.33-9.75L66.33-9.75Q65.04-9.75 64.25-9.17Q63.47-8.60 63.16-7.41L63.16-7.41L62.28-7.64Q62.62-9.06 63.68-9.80Q64.74-10.54 66.37-10.54L66.37-10.54Q67.79-10.54 68.74-9.97Q69.69-9.39 70.03-8.40L70.03-8.40Q70.17-8.02 70.22-7.48Q70.28-6.93 70.28-6.42L70.28-6.42L70.28 0L69.54 0L69.54-2.81L69.92-2.79Q69.51-1.33 68.30-0.52Q67.08 0.28 65.44 0.28ZM65.40-0.51L65.40-0.51Q66.51-0.51 67.36-0.91Q68.21-1.31 68.74-2.07Q69.26-2.82 69.41-3.88L69.41-3.88Q69.48-4.41 69.48-5.02Q69.48-5.62 69.48-5.89L69.48-5.89L69.90-5.57Q69.40-5.52 68.51-5.44Q67.62-5.36 66.63-5.23Q65.64-5.10 64.85-4.90L64.85-4.90Q64.38-4.79 63.89-4.54Q63.39-4.29 63.06-3.85Q62.72-3.40 62.72-2.70L62.72-2.70Q62.72-2.20 62.97-1.70Q63.21-1.20 63.80-0.85Q64.38-0.51 65.40-0.51ZM77.14 0.28L77.14 0.28Q75.78 0.28 74.83-0.44Q73.88-1.16 73.38-2.39Q72.88-3.62 72.88-5.15L72.88-5.15Q72.88-6.71 73.39-7.93Q73.89-9.15 74.87-9.85Q75.86-10.54 77.29-10.54L77.29-10.54Q78.67-10.54 79.63-9.83Q80.60-9.11 81.10-7.88Q81.60-6.66 81.60-5.15L81.60-5.15Q81.60-3.61 81.09-2.38Q80.58-1.15 79.59-0.43Q78.59 0.28 77.14 0.28ZM73.55 4.56L72.75 4.56L72.75-10.26L73.49-10.26L73.49-2.19L73.55-2.19L73.55 4.56ZM77.14-0.51L77.14-0.51Q78.33-0.51 79.13-1.12Q79.93-1.73 80.34-2.78Q80.75-3.83 80.75-5.15L80.75-5.15Q80.75-6.46 80.36-7.50Q79.96-8.54 79.16-9.14Q78.37-9.75 77.14-9.75L77.14-9.75Q75.94-9.75 75.13-9.16Q74.32-8.57 73.91-7.53Q73.49-6.49 73.49-5.15L73.49-5.15Q73.49-3.83 73.90-2.78Q74.31-1.73 75.12-1.12Q75.93-0.51 77.14-0.51Z"/></svg><small id="docTitle"></small><button id="saveCopy" hidden>下载修订版</button><nav></nav></header><svg aria-label="逻辑导图"></svg><aside hidden><button aria-label="关闭详情" title="关闭详情">×</button><article></article></aside>
+<!-- Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ -->
+<!-- ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+@@LICENSE@@ --><script>@@LIB@@</script><script type="application/json" id="data">@@DATA@@</script><script>
+const originalPage=document.documentElement.cloneNode(true);
+const saveCopy=document.querySelector('#saveCopy');
+saveCopy.onclick=()=>{
+ const copy=originalPage.cloneNode(true);
+ copy.querySelector('#data').textContent=JSON.stringify(doc).replaceAll('<','\\u003c');
+ const file=new Blob(['<!doctype html>\n',copy.outerHTML],{type:'text/html;charset=utf-8'});
+ const url=URL.createObjectURL(file);
+ const link=document.createElement('a');
+ link.href=url;
+ link.download='LogicMap-修订版.html';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+};
+
+const doc=JSON.parse(data.textContent), root=d3.hierarchy(doc.root), svg=d3.select('body > svg'), stage=svg.append('g'), folded=new Set();
+docTitle.textContent=root.data.label;
+document.title=root.data.label+' · LogicMap';
+const readout=document.createElement('output');
+readout.setAttribute('aria-label','画布缩放');
+const zoom=d3.zoom().scaleExtent([.005,5]).on('zoom',e=>{stage.attr('transform',e.transform);readout.value=Math.round(e.transform.k*100)+'%'});
+svg.call(zoom).on('dblclick.zoom',null);
+const all=root.descendants();
+all.forEach(n=>{n.full=n.children;if(all.length>45&&n.depth===1)folded.add(n)});
+function show(n){
+ const panel=document.querySelector('aside'), article=panel.querySelector('article');
+ article.replaceChildren();
+ panel.hidden=false;
+ for(const [key,name] of [['label','标题'],['detail','内容'],['evidence','原文依据'],['source','来源']]){
+   const owner=key==='source'?doc:n.data;
+   const row=document.createElement(key==='label'?'h3':'p');
+   if(key!=='label'){
+     const heading=document.createElement('small');
+     heading.textContent=name;
+     row.append(heading);
+   }
+   const value=document.createElement('span');
+   value.className='editable';
+   value.tabIndex=0;
+   value.title=key==='source'?'双击编辑整份导图的来源':'双击编辑'+name;
+   function display(){
+     value.textContent=owner[key]||'—';
+     value.classList.toggle('empty',!owner[key]);
+   }
+   function edit(){
+     const input=document.createElement(key==='label'?'input':'textarea');
+     input.value=owner[key]||'';
+     input.setAttribute('aria-label',name);
+     input.style.minHeight=value.offsetHeight+'px';
+     value.replaceWith(input);
+     input.focus();
+     if(key!=='label')input.style.height=input.scrollHeight+2+'px';
+     let cancel=false;
+     input.onblur=()=>{
+       const next=input.value.trim();
+       if(!cancel && (key!=='label'||next) && next!==(owner[key]||'')){
+         if(next)owner[key]=next;
+         else delete owner[key];
+         if(key==='label'||(key==='detail'&&n===root)){
+           measureNode(n);
+           draw();
+           docTitle.textContent=root.data.label;
+           document.title=root.data.label+' · LogicMap';
+         }
+         saveCopy.hidden=false;
+       }
+       display();
+       input.replaceWith(value);
+     };
+     input.onkeydown=e=>{
+       if(e.isComposing || e.keyCode===229)return;
+       if(e.key==='Escape'||(e.key==='Enter'&&(key==='label'||e.ctrlKey||e.metaKey))){
+         e.preventDefault();
+         cancel=e.key==='Escape';
+         input.blur();
+         value.focus();
+       }
+     };
+   }
+   display();
+   value.ondblclick=edit;
+   value.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();edit()}};
+   row.append(value);
+   article.append(row);
+ }
+}
+const measure=document.createElement('div');
+measure.id='measure';
+document.body.append(measure);
+const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh',{granularity:'word'}):null;
+function labelFor(n){
+ const label=document.createElement('div');
+ label.className='label l'+n.depth;
+ if(n.depth===0 && segmenter){
+   const segments=Array.from(segmenter.segment(n.data.label));
+   for(let i=0;i<segments.length;i++){
+     let {segment,isWordLike}=segments[i];
+     if(/^(跨|用|向|从|把|被|与|及)$/.test(segment) && segments[i+1]?.isWordLike)segment+=segments[++i].segment;
+     if(!isWordLike){label.append(segment);continue}
+     const word=document.createElement('span');
+     word.className='word';
+     word.textContent=segment;
+     label.append(word);
+   }
+ }else label.textContent=n.data.label;
+ if(n.depth===0 && n.data.detail && n.data.detail.length<=110){
+   const summary=document.createElement('span');
+   summary.className='abstract';
+   summary.textContent=n.data.detail;
+   label.append(summary);
+ }
+
+ return label;
+}
+function measureNode(n){
+ const label=labelFor(n);
+ measure.append(label);
+ n.w=Math.ceil(label.getBoundingClientRect().width)+1;
+ n.h=Math.ceil(label.getBoundingClientRect().height);
+ label.remove();
+}
+all.forEach(measureNode);
+let selected=null;
+function highlight(n){
+ const path=new Set(n?.ancestors()||[]);
+ stage.selectAll('.route').classed('active',target=>path.has(target));
+ stage.selectAll('.node').classed('chosen',target=>target===n);
+}
+document.querySelector('aside button').onclick=()=>{
+ document.querySelector('aside').hidden=true;
+ selected=null;
+ highlight(null);
+};
+const tokens=getComputedStyle(document.documentElement);
+const gap=name=>parseFloat(tokens.getPropertyValue('--'+name));
+const spacing={sibling:gap('sibling-gap'),branch:gap('branch-gap'),root:gap('root-gap'),child:gap('child-gap')};
+function draw(animate=false){
+ all.forEach(n=>n.children=folded.has(n)?undefined:n.full);
+ const vertical=doc.layout==='tree', flow=doc.layout==='flow';
+ const span=n=>vertical?n.w:n.h;
+ d3.tree().nodeSize([1,1]).separation((a,b)=>(span(a)+span(b))/2+(a.parent===b.parent?spacing.sibling:spacing.branch))(root);
+ let bottom=0;
+
+ root.eachBefore(n=>{
+   if(flow){n.left=n.depth*32;n.top=bottom;bottom+=n.h+14;return}
+
+   if(vertical){
+
+     n.left=n.x-n.w/2;
+
+   }else{
+     n.left=n.parent?n.parent.left+n.parent.w+(n.depth===1?spacing.root:spacing.child):0;
+     n.top=n.x-n.h/2;
+   }
+ });
+ if(vertical){
+   const heights=[];
+   root.each(n=>heights[n.depth]=Math.max(heights[n.depth]||0,n.h));
+   root.each(n=>n.top=n.parent?n.parent.top+heights[n.depth-1]+38:0);
+ }
+ stage.selectAll('*').remove();
+ for(const {source:p,target:n} of root.links()){
+   const x=p.left+(vertical?p.w/2:flow?8:p.w), y=p.top+(vertical||flow?p.h:p.h/2);
+   const a=n.left+(vertical?n.w/2:0), b=n.top+(vertical?0:n.h/2);
+   const mid=(x+a)/2, half=(y+b)/2;
+   const route=flow?'V'+b+'H'+a:vertical?'C'+x+','+half+' '+a+','+half+' '+a+','+b:'C'+mid+','+y+' '+mid+','+b+' '+a+','+b;
+   stage.append('path').datum(n).attr('class',n.depth===1?'route major':'route').attr('d','M'+x+','+y+route).attr('fill','none').attr('stroke','var(--line)');
+ }
+ for(const n of root.descendants()){
+   const g=stage.append('g').datum(n).attr('class','node').attr('transform','translate('+n.left+','+n.top+')');
+   const box=g.append('foreignObject').attr('width',n.w).attr('height',n.h);
+   const label=labelFor(n);
+   label.onpointerenter=()=>highlight(n);
+   label.onpointerleave=()=>highlight(selected);
+   label.onclick=()=>{selected=n;highlight(n);show(n)};
+   box.node().append(label);
+   if(!n.full)continue;
+   const dot=g.append('g').attr('class','fold').attr('transform','translate('+(n.w+5)+','+n.h/2+')').style('cursor','pointer').on('click',()=>{folded.has(n)?folded.delete(n):folded.add(n);draw(true)});
+   dot.append('circle').attr('r',10).attr('fill','transparent');
+   dot.append('circle').attr('r',2.5).attr('stroke',n.depth===0?'var(--accent)':'var(--connector)').attr('fill',folded.has(n)?'var(--muted)':'var(--paper)');
+   dot.append('title').text(folded.has(n)?'展开分支':'折叠分支');
+ }
+ highlight(selected);
+ if(animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+   stage.node().animate([{opacity:.7},{opacity:1}],{duration:190});
+}
+function fit(reading=false){const b=stage.node().getBBox(),s=svg.node().getBoundingClientRect(),overview=Math.min(1,(s.width-30)/b.width,(s.height-30)/b.height);
+ const k=reading===true?Math.max(.8,overview):overview;
+ const x=b.width*k>s.width?16-b.x*k:(s.width-b.width*k)/2-b.x*k;
+ const y=b.height*k>s.height?s.height/2-(root.top+root.h/2)*k:(s.height-b.height*k)/2-b.y*k;
+ svg.call(zoom.transform,d3.zoomIdentity.translate(x,y).scale(k))}
+const icons={"−":"<svg\n  class=\"lucide lucide-minus\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M5 12h14\" />\n</svg>","＋":"<svg\n  class=\"lucide lucide-plus\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M5 12h14\" />\n  <path d=\"M12 5v14\" />\n</svg>","适应":"<svg\n  class=\"lucide lucide-scan\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M3 7V5a2 2 0 0 1 2-2h2\" />\n  <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" />\n  <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" />\n  <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" />\n</svg>","全部展开":"<svg\n  class=\"lucide lucide-maximize-2\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <polyline points=\"15 3 21 3 21 9\" />\n  <polyline points=\"9 21 3 21 3 15\" />\n  <line x1=\"21\" x2=\"14\" y1=\"3\" y2=\"10\" />\n  <line x1=\"3\" x2=\"10\" y1=\"21\" y2=\"14\" />\n</svg>","全部折叠":"<svg\n  class=\"lucide lucide-minimize-2\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <polyline points=\"4 14 10 14 10 20\" />\n  <polyline points=\"20 10 14 10 14 4\" />\n  <line x1=\"14\" x2=\"21\" y1=\"10\" y2=\"3\" />\n  <line x1=\"3\" x2=\"10\" y1=\"21\" y2=\"14\" />\n</svg>","全屏":"<svg\n  class=\"lucide lucide-fullscreen\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M3 7V5a2 2 0 0 1 2-2h2\" />\n  <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" />\n  <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" />\n  <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" />\n  <rect width=\"10\" height=\"8\" x=\"7\" y=\"8\" rx=\"1\" />\n</svg>","明暗":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6.5 6.5 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/></svg>"};
+for(const [label,action] of [['−',()=>svg.call(zoom.scaleBy,.8)],['＋',()=>svg.call(zoom.scaleBy,1.25)],['适应',fit],['全部展开',()=>{folded.clear();draw(true);fit(true)}],['全部折叠',()=>{all.filter(n=>n.full).forEach(n=>folded.add(n));draw();fit()}],['明暗',()=>document.body.classList.toggle('dark')],['全屏',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()]]){
+ const b=document.createElement('button');if(['全部展开','明暗'].includes(label))document.querySelector('nav').append(document.createElement('i'));b.innerHTML=icons[label];b.setAttribute('aria-label',({'−':'缩小','＋':'放大','适应':'适应画布','明暗':'切换明暗'})[label]||label);if(label==='＋')document.querySelector('nav').append(readout);b.onclick=action;document.querySelector('nav').append(b)}
+draw();fit(true);window.addEventListener('resize',fit);
+</script></html>
