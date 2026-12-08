@@ -17,3 +17,8 @@ if (path.resolve(input) === path.resolve(output)) throw Error('源文件与输�
 const asset = name => fs.readFileSync(new URL('../assets/' + name, import.meta.url),'utf8');
 const parts = {LIB:asset('d3.min.js'), DATA:JSON.stringify(doc).replaceAll('<','\\u003c'), LICENSE:asset('D3-LICENSE')};
 fs.writeFileSync(output,asset('viewer.html').replace(/@@(LIB|DATA|LICENSE)@@/g, (_, key) => parts[key]));
+
+if(!process.argv.includes('--no-history')){
+  try{const {remember}=await import('./history.mjs');remember(doc.root.label,input,output)}
+  catch(error){console.warn('导图已生成，最近记录未写入：',error.message)}
+}
