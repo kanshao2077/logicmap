@@ -5,7 +5,7 @@ if (!input) throw Error('用法：node render.mjs 文档.json [输出.html]');
 const doc = JSON.parse(fs.readFileSync(input, 'utf8'));
 function check(n) {
   if (!n || typeof n.label !== 'string' || !n.label.trim()) throw Error('节点缺少 label');
-  for (const key of ['detail','evidence','analysis']) {
+  for (const key of ['detail','evidence','analysis','review']) {
     if (key in n && typeof n[key] !== 'string') throw Error(key + ' 应为文本');
   }
   (n.children ?? []).forEach(check);
